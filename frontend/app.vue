@@ -339,9 +339,10 @@ function showSticker(kind) {
 /* ---------- talking to the FastAPI backend ---------- */
 function errCopy(e) {
   const status = e && (e.statusCode || e.status || (e.response && e.response.status))
+  const d = e && e.data && typeof e.data.detail === 'string' ? e.data.detail : ''
   if (status === 429) return 'Too many requests. Please wait a moment and try again.'
-  if (status === 500) return 'The server is not set up correctly (check the AI key on the backend).'
-  if (status === 502) return 'The AI could not answer right now. Try speaking again.'
+  if (status === 500) return 'The server is not set up correctly. ' + d
+  if (status === 502) return 'The AI could not answer right now. ' + d
   if (status === 422) return 'The server did not understand that message. Try again.'
   return 'Cannot reach the server. If it was asleep it may need a minute, then try again.'
 }

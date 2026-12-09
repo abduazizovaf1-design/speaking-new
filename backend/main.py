@@ -111,10 +111,12 @@ async def chat(body: ChatIn, request: Request):
     try:
         raw = await complete(system, messages)
     except LLMError as e:
+        print(f"[chat] AI error status={e.status}: {e.message}", flush=True)
         code = 429 if e.status == 429 else 502
         if e.status == 500:
             code = 500
         raise HTTPException(status_code=code, detail=e.message)
-    except Exception:
-        raise HTTPException(status_code=502, detail="Could not reach the AI provider.")
+    except Exception as e:
+        print(f"[chat] could not reach the AI provider: {e!r}", flush=True)
+        raise HTTPException(status_code=502, detail=f"Could not reach the AI provider ({type(e).__name__}).")
     return structured(raw)
